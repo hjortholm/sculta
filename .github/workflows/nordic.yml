@@ -1,0 +1,27 @@
+name: Nordic label regression
+on:
+  push:
+    branches: ['feature/nordic-labels']
+  pull_request:
+    paths: ['examples/nordic/**', '.github/workflows/nordic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labels:
+    if: github.repository == 'hjortholm/sculta'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - working-directory: examples/nordic
+        run: |
+          echo '{"private":true}' > package.json
+          npm install --ignore-scripts --no-audit --no-save --workspaces=false sculta-3d@0.6.0
+          node nordic.mjs /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --test
