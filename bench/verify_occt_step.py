@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12,<3.13"
+# dependencies = ["cadquery-ocp"]
+# ///
 """OpenCASCADE Technology (OCCT) external verification suite for Sculta analytic B-Rep STEP exports.
 
 Usage:
     # Run the full 18-part analytic CAD suite + XCAF colored assembly + 3 live OCCT B-Rep edits:
-    uv run --python 3.12 --with cadquery-ocp python bench/verify_occt_step.py --suite
+    uv run --locked --python 3.12 bench/verify_occt_step.py --suite
 
     # Validate one or more existing .step files:
-    uv run --python 3.12 --with cadquery-ocp python bench/verify_occt_step.py part1.step part2.step
+    uv run --locked --python 3.12 bench/verify_occt_step.py part1.step part2.step
 """
 
 from __future__ import annotations
