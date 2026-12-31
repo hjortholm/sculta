@@ -1,61 +1,11 @@
-name: CI
-
+name: OCCT cache verification
 on:
-  pull_request:
-    branches: [main]
   push:
-    branches: [main]
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
+    branches: [test/occt-workflow-cache]
+    paths: [.github/workflows/ci.yml]
+permissions:
+  contents: read
 jobs:
-  rust-tests:
-    name: Rust tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-      - uses: Swatinem/rust-cache@v2
-      - name: Run Clippy lints
-        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - name: Run Rust workspace test suite
-        run: >
-          cargo test --locked --no-fail-fast --profile ci
-          -p sculta-core -p sculta-lang -p sculta-cli -p sculta-mcp -p sculta-server -p sculta-print -p sculta-cad -p sculta-sheet -p sculta-fem
-          -- --skip test_10000_fuzzed_modeling_operations_zero_crashes_zero_nans
-
-  wasm-npm-smoke:
-    name: WASM & npm smoke
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          package-manager-cache: false
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
-      - name: Install Binaryen (wasm-opt)
-        run: sudo apt-get update && sudo apt-get install -y binaryen
-      - name: Build WASM and run npm smoke tests
-        run: npm run build:wasm && npm test
-      - name: Check WASM size budget
-        run: python3 scripts/check_budgets.py --wasm wasm/sculta.wasm
-
-  local-path-guard:
-    name: Local path guard
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - name: Check tracked files for hardcoded local paths
-        run: python3 scripts/check_local_paths.py
-
   occt-step-verify:
     name: OpenCASCADE STEP B-Rep verification
     runs-on: ubuntu-latest
@@ -63,9 +13,18 @@ jobs:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v5
+        id: uv
         with:
-          enable-cache: false
+          enable-cache: true
+          cache-dependency-glob: .github/workflows/ci.yml
+          cache-suffix: occt-cp312
+          prune-cache: false
+      - name: Record cache state
+        run: |
+          echo "cache-hit=${{ steps.uv.outputs.cache-hit }}"
+          sha256sum .github/workflows/ci.yml
+          uv --version
       - name: Build release sculta CLI
         run: cargo build --locked --release -p sculta-cli -p sculta-mcp
       - name: Check native binary & MCP schema budgets
