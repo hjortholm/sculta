@@ -7,21 +7,60 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  checks: read
 jobs:
   labels:
     if: github.repository == 'hjortholm/sculta'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
       - working-directory: examples/nordic
         run: |
           echo '{"private":true}' > package.json
           npm install --ignore-scripts --no-audit --no-save --workspaces=false sculta-3d@0.6.0
-          node nordic.mjs /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --test
+          set -o pipefail
+          node nordic.mjs /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --test 2>&1 | tee "$RUNNER_TEMP/results"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/results")" = 8
+          if grep -Ei 'warning|deprecated|^FAIL' "$RUNNER_TEMP/results"; then exit 1; fi
+  review:
+    if: always() && github.repository == 'hjortholm/sculta'
+    needs: labels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Review job outcomes and annotations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.labels.result }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          def get(path):
+              req = urllib.request.Request(os.environ['GITHUB_API_URL'] + '/repos/' + os.environ['GITHUB_REPOSITORY'] + path,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN']})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+          jobs = get('/actions/runs/' + os.environ['GITHUB_RUN_ID'] + '/jobs?per_page=100')
+          problems = []
+          reviewed = 0
+          for j in jobs['jobs']:
+              if j['name'] == 'review':
+                  continue
+              reviewed += 1
+              notes = get('/check-runs/' + j['check_run_url'].split('/')[-1] + '/annotations?per_page=100')
+              findings = [n for n in notes if n['annotation_level'] in ('failure','warning')]
+              print(j['id'], j['conclusion'], len(findings), 'warnings or failures')
+              if findings or len(notes)>=100 or j['conclusion']!='success':
+                  problems.append(j['id'])
+          if problems or not reviewed or jobs['total_count']>100 or os.environ['RESULT']!='success':
+              raise SystemExit('Review required: ' + str(problems))
+          PY
