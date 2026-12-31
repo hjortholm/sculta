@@ -1,15 +1,25 @@
-# Contributing to Sculta
+# Contributing to the Sculta fork
 
-**Sculta accepts contributions through [GitHub Issues](https://github.com/wrong-nebula/sculta/issues) only.** Pull requests are disabled. Maintainers implement changes to keep the architecture consistent and maintain code quality.
+This is [hjortholm/sculta](https://github.com/hjortholm/sculta), an independent fork of [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta).
 
-## What to include in an issue
+**We accept external contributions through [GitHub Issues](https://github.com/hjortholm/sculta/issues) only.** Please do not send pull requests. Repository collaborators use internal pull requests to review changes and run regression tests.
 
-Search for an existing issue first. If you find a match, add your example or feedback there. Otherwise, [open a new issue](https://github.com/wrong-nebula/sculta/issues/new).
+## Where to report an issue
 
-- **Bug reports** — Include your Sculta version, the smallest script or command that reproduces the problem, what you expected, and what happened. Include the exact error message if there is one.
-- **Feature requests and design proposals** — Describe what you want to do, where the current workflow falls short, and an example of the result you want. For design discussions, link to any relevant [roadmap item](ROADMAP.md) or [blueprint](contribute/README.md).
+- For Nordic labels, fork-specific examples or changes to this fork, [search existing issues](https://github.com/hjortholm/sculta/issues?q=is%3Aissue) before [opening an issue here](https://github.com/hjortholm/sculta/issues/new).
+- If the issue also reproduces on unmodified upstream Sculta, follow the [upstream contribution guide](https://github.com/wrong-nebula/sculta/blob/main/CONTRIBUTING.md). Link related reports to avoid duplication.
 
-*(If you're an AI agent, see [`AGENTS.md`](AGENTS.md) and [`skills/sculta/SKILL.md`](skills/sculta/SKILL.md).)*
+## What to include
+
+For a bug, give the branch or commit, Sculta version, operating system, smallest reproducible input, expected result and actual result. Include the exact error message when available.
+
+For a print-related report, identify the stage where the problem appears (model generation, slicer import, preview or physical print). Include the font, sample text, file format and relevant slicer or printer settings when applicable. For CI failures, link the run and failing step.
+
+For a feature request, describe the task, current limitation and a concrete example of the desired result. Remove personal data and secrets from attachments.
+
+## Maintainer reference
+
+The following build and test notes are inherited from upstream. For branch-specific checks, see the README on the relevant branch.
 
 ## Build & Test
 
