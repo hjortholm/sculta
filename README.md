@@ -2,9 +2,26 @@
 
 This is a personal development fork of [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) for practical experiments in AI-assisted 3D modelling and printing.
 
-## In development
+## Quality Engineering Extensions
 
-The work below lives on [feature/nordic-labels](https://github.com/hjortholm/sculta/tree/feature/nordic-labels). It has not been merged into main.
+[![Main CI](https://github.com/hjortholm/sculta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hjortholm/sculta/actions/workflows/ci.yml?query=branch%3Amain)
+[![Nordic label regression](https://github.com/hjortholm/sculta/actions/workflows/nordic.yml/badge.svg?branch=feature%2Fnordic-labels&event=push)](https://github.com/hjortholm/sculta/actions/workflows/nordic.yml?query=branch%3Afeature%2Fnordic-labels)
+
+Main CI runs Python checks for [local paths](scripts/check_local_paths.py), [size budgets](scripts/check_budgets.py) and [STEP exchange](bench/verify_occt_step.py). Nordic regression targets the label example. Separate local checks inspect 3MF geometry and colour assignments.
+
+```mermaid
+flowchart LR
+  A[Model] --> B[Nordic regression]
+  B --> C[Local 3MF checks]
+  C --> D[Creality Print review]
+  D --> E[CFS mapping and test print]
+```
+
+See the [QA validation matrix](docs/QA.md) for commands, evidence and limits.
+
+## Nordic labels
+
+The following tests refer to the [Nordic example](https://github.com/hjortholm/sculta/tree/feature/nordic-labels/examples/nordic).
 
 | Feature | Status |
 | --- | --- |
