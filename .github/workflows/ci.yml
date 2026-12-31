@@ -30,4 +30,4 @@ jobs:
       - name: Check native binary & MCP schema budgets
         run: python3 scripts/check_budgets.py --native target/release/sculta --mcp target/release/sculta-mcp
       - name: Verify analytic B-Rep STEP exports with OpenCASCADE
-        run: uv run --python 3.12 --with cadquery-ocp python bench/verify_occt_step.py --suite
+        run: uv run --python 3.12 --with cadquery-ocp==8.0.1.2.0 python bench/verify_occt_step.py --suite
