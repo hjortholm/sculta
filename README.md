@@ -19,9 +19,9 @@ node examples/nordic/nordic.mjs /path/to/face.ttf --test
 
 Node.js 22 runs `node nordic.mjs /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --test`, using DejaVu Sans and the published `sculta-3d@0.6.0` package.
 
-- **Characters** · Generate markers for `Purløg`, `Blåbær`, `Ærø`, `Åland`, `ÄÖäö`, `ÞðÐþ` and `ČĐŊŠŦŽ`. Verify that precomposed Å and A plus a combining ring produce identical STL bytes. The meshes for Purløg and PURLOG must differ. This comparison changes both case and spelling, so it does not isolate case handling.
+- **Characters** · Generate markers for `Purløg`, `Blåbær`, `Ærø`, `Åland`, `ÄÖäö`, `ÞðÐþ` and `ČĐŊŠŦŽ`. Verify that precomposed Å and A plus a combining ring produce identical STL bytes. Isolate case with Timian/TIMIAN and Purløg/PURLØG, and spelling with Purløg/Purlog. With the CI font (DejaVuSans.ttf), check the measured width and height of each of æøåÆØÅ against reference values to catch missing or substituted glyphs.
 - **Geometry** · Reject approximate booleans, open meshes, inconsistent winding, non-manifold edges or vertices and degenerate faces. Each completed marker must have one connected component and measure 80 × 116 × 3.2 mm (±0.001 mm). The STL must contain absolute Z heights of 0, 2.4 and 3.2 mm when rounded to two decimals.
-- **Input validation** · Reject an overwide label, empty input, an embedded double quote and an unsupported snowman character.
+- **Input validation** · Check 40 versus 41 characters before layout, the inclusive 74 × 26 mm fit boundary, and seven versus eight W characters with DejaVu Sans. Require byte-identical raised STLs on repeated generation of Purløg. Reject an overwide label, empty input, an embedded double quote and an unsupported snowman character.
 - **Pass criteria** · Require seven successful marker cases and one summary line for the remaining assertions. Warnings, deprecations or explicit FAIL lines in test output fail the job.
 
 ### [Job 2 · review](https://github.com/hjortholm/sculta/blob/feature/nordic-labels/.github/workflows/nordic.yml#L34-L67)
