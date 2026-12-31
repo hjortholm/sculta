@@ -64,11 +64,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: astral-sh/setup-uv@v7
+        id: uv
         with:
-          enable-cache: false
+          version: "0.13.15"
+          enable-cache: true
+          cache-dependency-glob: bench/verify_occt_step.py.lock
+          cache-suffix: occt-cp312
+          prune-cache: false
+      - name: Check script lock and install OCCT
+        run: |
+          echo "uv cache hit=${{ steps.uv.outputs.cache-hit }} key=${{ steps.uv.outputs.cache-key }}"
+          uv --version
+          uv python find 3.12 || uv python install 3.12
+          uv lock --check --script bench/verify_occt_step.py
+          uv run --locked --python 3.12 bench/verify_occt_step.py --help
       - name: Build release sculta CLI
         run: cargo build --locked --release -p sculta-cli -p sculta-mcp
       - name: Check native binary & MCP schema budgets
         run: python3 scripts/check_budgets.py --native target/release/sculta --mcp target/release/sculta-mcp
       - name: Verify analytic B-Rep STEP exports with OpenCASCADE
-        run: uv run --python 3.12 --with cadquery-ocp python bench/verify_occt_step.py --suite
+        run: uv run --python 3.12 --locked bench/verify_occt_step.py --suite
