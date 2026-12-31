@@ -11,6 +11,25 @@ node examples/nordic/nordic.mjs /path/to/face.ttf "Purløg"
 node examples/nordic/nordic.mjs /path/to/face.ttf --test
 ```
 
-**Validation** · The workflow checks the example on pushes to this branch. Slicer compatibility and physical print quality still need verification. The single STL describes the raised geometry. Filament changes are configured separately in the slicer.
+## Geometry and character regression tests
+
+[**Nordic label regression**](https://github.com/hjortholm/sculta/actions/workflows/nordic.yml) runs on pushes to this branch. See the [workflow definition](.github/workflows/nordic.yml) and [test implementation](examples/nordic/nordic.mjs).
+
+### [Job 1 · labels](https://github.com/hjortholm/sculta/blob/feature/nordic-labels/.github/workflows/nordic.yml#L13-L33)
+
+Node.js 22 runs `node nordic.mjs /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf --test`, using DejaVu Sans and the published `sculta-3d@0.6.0` package.
+
+- **Characters** · Generate markers for `Purløg`, `Blåbær`, `Ærø`, `Åland`, `ÄÖäö`, `ÞðÐþ` and `ČĐŊŠŦŽ`. Verify that precomposed Å and A plus a combining ring produce identical STL bytes. The meshes for Purløg and PURLOG must differ. This comparison changes both case and spelling, so it does not isolate case handling.
+- **Geometry** · Reject approximate booleans, open meshes, inconsistent winding, non-manifold edges or vertices and degenerate faces. Each completed marker must have one connected component and measure 80 × 116 × 3.2 mm (±0.001 mm). The STL must contain absolute Z heights of 0, 2.4 and 3.2 mm when rounded to two decimals.
+- **Input validation** · Reject an overwide label, empty input, an embedded double quote and an unsupported snowman character.
+- **Pass criteria** · Require seven successful marker cases and one summary line for the remaining assertions. Warnings, deprecations or explicit FAIL lines in test output fail the job.
+
+### [Job 2 · review](https://github.com/hjortholm/sculta/blob/feature/nordic-labels/.github/workflows/nordic.yml#L34-L67)
+
+Check the preceding job result and GitHub check annotations. Fail on warnings, errors, missing results or incomplete coverage of the results page. This job reviews CI evidence. The geometry assertions run in `labels`.
+
+## Limitations
+
+These checks exercise the example against the published package. They do not verify individual glyph appearance, slicer behaviour, filament assignment or physical print quality. Configure filament changes separately for the single STL.
 
 We aim to contribute independently tested improvements to [upstream Sculta](https://github.com/wrong-nebula/sculta).
